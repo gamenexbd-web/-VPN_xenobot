@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Monetag Reward</title>
+
+<!-- Monetag SDK -->
+<script src='//libtl.com/sdk.js' data-zone='10640621' data-sdk='show_10640621'></script>
+
+<style>
+body{
+  background:#111;
+  color:white;
+  text-align:center;
+  font-family:sans-serif;
+  padding:50px;
+}
+h2{margin-bottom:20px;}
+button{
+  padding:15px 25px;
+  font-size:18px;
+  border:none;
+  border-radius:10px;
+  background:#00c853;
+  color:white;
+  cursor:pointer;
+  margin-top:20px;
+}
+#notification{
+  position:fixed;
+  top:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:rgba(0,0,0,0.8);
+  color:white;
+  padding:15px 25px;
+  border-radius:10px;
+  display:none;
+  font-weight:bold;
+  z-index:1000;
+}
+</style>
+</head>
+<body>
+
+<h2>Watch Ad & Earn Points</h2>
+
+<p>Watched Ads: <span id="ads-count">0</span></p>
+<p>Points Earned: <span id="points-count">0</span></p>
+
+<button onclick="watchAd()">Watch Ad</button>
+
+<div id="notification"></div>
+
+<script>
+// Config
+const POINTS_PER_AD = 0.5;  // 0.5 points per ad
+const ADS_FOR_BONUS = 10;
+const BONUS_POINTS = 1.0;
+
+// State
+let watchedAds = parseInt(localStorage.getItem("watchedAds")) || 0;
+let earnedPoints = parseFloat(localStorage.getItem("earnedPoints")) || 0;
+
+// DOM
+const adsCountEl = document.getElementById("ads-count");
+const pointsCountEl = document.getElementById("points-count");
+const notifEl = document.getElementById("notification");
+
+// Init
+updateUI();
+
+// Show Notification
+function showNotification(message){
+  notifEl.textContent = message;
+  notifEl.style.display = "block";
+  setTimeout(()=>{ notifEl.style.display="none"; },3000);
+}
+
+// Watch Ad
+function watchAd(){
+  if(typeof show_10640621 === "function"){
+    show_10640621().then(()=>{
+      watchedAds++;
+      earnedPoints += POINTS_PER_AD;
+
+      // Bonus every 10 ads
+      if(watchedAds % ADS_FOR_BONUS === 0){
+        earnedPoints += BONUS_POINTS;
+        showNotification(`Bonus! +${BONUS_POINTS} points`);
+      }
+
+      // Save
+      localStorage.setItem("watchedAds", watchedAds);
+      localStorage.setItem("earnedPoints", earnedPoints);
+
+      updateUI();
+      showNotification(`Ad completed! +${POINTS_PER_AD} points`);
+    }).catch(()=>{
+      showNotification("Ad not available. Try later.");
+    });
+  } else {
+    showNotification("Ad SDK not loaded");
+  }
+}
+
+// Update UI
+function updateUI(){
+  adsCountEl.textContent = watchedAds;
+  pointsCountEl.textContent = earnedPoints.toFixed(2);
+}
+</script>
+
+</body>
+</html>
